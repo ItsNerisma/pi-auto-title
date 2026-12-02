@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Seule la dernière requête de titrage en cours peut renommer la session ; les réponses obsolètes sont ignorées.
 - L'aperçu envoyé au modèle est borné (800 caractères par message utilisateur, 2000 pour la réponse de l'agent).
-- Titres limités à 35 caractères : la consigne est marquée comme limite dure dans le prompt système, et un titre plus long est coupé sur une frontière de mot avant d'être appliqué.
+- Titres visés à 35 caractères : la consigne reste une limite dure dans le prompt système, mais un titre un peu plus long n'est plus tronqué. Seul un titre dépassant 80 caractères est ramené à une frontière de mot.
 
 ### Notes
 

@@ -29,20 +29,29 @@ test("pickCheapestAvailableModel sorts by output cost then input cost", () => {
   assert.equal(pickCheapestAvailableModel(models)?.id, "c");
 });
 
-test("normalizeSessionTitle keeps titles within 35 characters", () => {
+test("normalizeSessionTitle leaves titles of 80 characters or less alone", () => {
   assert.equal(
     normalizeSessionTitle("Explication de la couverture des tests unitaires"),
-    "Explication de la couverture des",
+    "Explication de la couverture des tests unitaires",
   );
   assert.equal(
-    normalizeSessionTitle("Drowning in Today's Trivial Chore Chaos"),
-    "Drowning in Today's Trivial Chore",
+    normalizeSessionTitle("Le drain prive de handles au runtime et au shutdown"),
+    "Le drain prive de handles au runtime et au shutdown",
   );
-  assert.equal(normalizeSessionTitle("a".repeat(60)), "a".repeat(35));
+  assert.equal(normalizeSessionTitle("a".repeat(60)), "a".repeat(60));
   assert.equal(
     normalizeSessionTitle("OAuth2 Integration for Auth Module"),
     "OAuth2 Integration for Auth Module",
   );
+});
+
+test("normalizeSessionTitle trims only pathological titles", () => {
+  const bounded = normalizeSessionTitle(`${"word ".repeat(20)}end`);
+
+  assert.ok(bounded);
+  assert.ok(bounded.length <= 80, `expected <= 80 characters, got ${bounded.length}`);
+  assert.ok(!bounded.endsWith(" "));
+  assert.ok(bounded.startsWith("word word word"));
 });
 
 test("messageText keeps text blocks only", () => {

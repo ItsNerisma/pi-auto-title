@@ -109,7 +109,7 @@ It sends the last exchange, not the whole transcript, so cheap models stay cheap
 - **First message**: the message alone.
 - **Every later message**: the user message the agent answered last, the agent's answer (up to 2000 characters), and your new message.
 
-The 35-character limit is enforced twice: in the prompt, then on the way out. A longer title is cut on a word boundary before it becomes the session name, so the name always fits one line of the interface.
+The model is told to stay under 35 characters. Nothing is cut below 80: a title that runs a little long is kept as is, because a name cut mid-phrase reads worse than the overflow. Only a paragraph-sized answer is trimmed, on a word boundary.
 
 Each title the extension writes is recorded in a custom session entry. After `/reload` or `/resume`, it still knows whether the current name came from the model or from you.
 
