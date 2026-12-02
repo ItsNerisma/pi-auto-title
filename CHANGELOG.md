@@ -5,6 +5,25 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- Le titre est régénéré à chaque nouveau message utilisateur, à partir de la dernière réponse de l'agent et du nouveau message, pour rester cohérent avec la conversation.
+- Le titre écrit est persisté dans une entrée de session dédiée : après `/reload` ou `/resume`, l'extension distingue encore son titre d'un nom choisi à la main.
+- Un nom défini via `/name` ou `--name` n'est jamais écrasé. Vider le nom relance l'auto-titrage.
+- Un échec de titrage (modèle indisponible, réponse vide) affiche un avertissement une fois par session au lieu de rester silencieux.
+
+### Changed
+
+- Seule la dernière requête de titrage en cours peut renommer la session ; les réponses obsolètes sont ignorées.
+- L'aperçu envoyé au modèle est borné (800 caractères par message utilisateur, 2000 pour la réponse de l'agent).
+- Titres limités à 35 caractères : la consigne est marquée comme limite dure dans le prompt système, et un titre plus long est coupé sur une frontière de mot avant d'être appliqué.
+
+### Notes
+
+- Une session nommée par la 1.0.x n'a pas d'entrée d'état : son titre est considéré comme choisi à la main et n'est plus rafraîchi.
+
 ## [1.0.1] - 2026-07-21
 
 ### Changed
