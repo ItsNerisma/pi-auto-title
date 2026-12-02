@@ -68,33 +68,49 @@ test("messageText keeps text blocks only", () => {
 test("buildTitleRequest titles the first message on its own", () => {
   assert.equal(
     buildTitleRequest({ prompt: "Refactor the auth module" }),
-    "Title this message:\n\n---\nRefactor the auth module\n---",
+    "The user just sent:\n\n---\nRefactor the auth module\n---",
   );
 });
 
-test("buildTitleRequest includes the previous exchange for later messages", () => {
+test("buildTitleRequest feeds the user's requests and the last answer", () => {
   const request = buildTitleRequest({
-    previousPrompt: "Which tests fail?",
+    history: ["Which tests fail?", "Check the auth module"],
     lastAnswer: "Two tests fail in the auth module.",
     prompt: "Fix them and rerun the suite",
   });
 
-  assert.match(request, /already underway/);
-  assert.match(request, /Which tests fail\?/);
+  assert.match(request, /What the user asked so far, oldest first/);
+  assert.ok(request.indexOf("Which tests fail?") < request.indexOf("Check the auth module"));
+  assert.match(request, /The agent's last answer/);
   assert.match(request, /Two tests fail in the auth module/);
+  assert.match(request, /The user just sent/);
   assert.match(request, /Fix them and rerun the suite/);
+  assert.doesNotMatch(request, /Current title/);
+});
+
+test("buildTitleRequest asks the model to keep a title that still fits", () => {
+  const request = buildTitleRequest({
+    currentTitle: "Auth suite failures",
+    history: ["Which tests fail?"],
+    lastAnswer: "Two tests fail in the auth module.",
+    prompt: "Fix them and rerun the suite",
+  });
+
+  assert.match(request, /Current title: « Auth suite failures »/);
+  assert.match(request, /Keep it if it still describes the conversation/);
 });
 
 test("buildTitleRequest clips long texts", () => {
   const request = buildTitleRequest({
-    previousPrompt: "p".repeat(2000),
+    history: ["h".repeat(2000)],
     lastAnswer: "a".repeat(5000),
     prompt: "n".repeat(2000),
   });
 
-  assert.ok(request.includes(`${"p".repeat(800)}\u2026`));
-  assert.ok(request.includes(`${"a".repeat(2000)}\u2026`));
+  assert.ok(request.includes(`${"h".repeat(300)}\u2026`));
+  assert.ok(request.includes(`${"a".repeat(1200)}\u2026`));
   assert.ok(request.includes(`${"n".repeat(800)}\u2026`));
-  assert.ok(!request.includes("p".repeat(801)));
-  assert.ok(!request.includes("a".repeat(2001)));
+  assert.ok(!request.includes("h".repeat(301)));
+  assert.ok(!request.includes("a".repeat(1201)));
+  assert.ok(!request.includes("n".repeat(801)));
 });

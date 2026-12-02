@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Changed
+
+- Le titrage raisonne sur la conversation, pas sur le dernier échange : le modèle reçoit jusqu'à 8 messages utilisateur (300 caractères chacun), la dernière réponse de l'agent (1200 caractères) et le titre courant.
+- Consigne renforcée contre le détail : nommer le sujet d'ensemble, pas l'étape en cours, sans nom de fichier, identifiant ni code d'erreur.
+- Le modèle est invité à conserver le titre courant quand il décrit encore la conversation, ce qui évite un renommage à chaque tour.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

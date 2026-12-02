@@ -72,7 +72,7 @@ async function generateTitle(request: TitleRequest, ctx: ExtensionContext): Prom
       return undefined;
     }
 
-    const verb = request.previousPrompt || request.lastAnswer ? "retitled" : "titled";
+    const verb = request.currentTitle ? "retitled" : "titled";
     const elapsed = Math.round((performance.now() - start) / 100) / 10;
     const cost = session.getSessionStats().cost;
     const costStr = cost > 0 ? `, $${cost.toFixed(6).replace(/\.?0+$/, "")}` : "";
@@ -109,27 +109,31 @@ function readPersistedTitle(entries: SessionEntry[]): string | undefined {
   return title;
 }
 
-/** The last exchange of the conversation: the user's message and the agent's answer to it. */
-function readPreviousExchange(ctx: ExtensionContext): Pick<TitleRequest, "previousPrompt" | "lastAnswer"> {
+/** How many user messages the titling model sees, newest last. */
+const MAX_HISTORY_MESSAGES = 8;
+
+/** The user's requests so far and the agent's last answer, for a title that covers the thread. */
+function readConversationDigest(ctx: ExtensionContext, prompt: string): Pick<TitleRequest, "history" | "lastAnswer"> {
   const entries = ctx.sessionManager.getEntries();
+  const history: string[] = [];
   let lastAnswer: string | undefined;
 
-  for (let index = entries.length - 1; index >= 0; index -= 1) {
-    const entry = entries[index];
-    if (entry?.type !== "message") continue;
+  for (const entry of entries) {
+    if (entry.type !== "message") continue;
     const message = entry.message;
     if (message.role !== "assistant" && message.role !== "user") continue;
 
     const text = messageText(message.content);
     if (!text) continue;
 
-    if (message.role === "assistant") {
-      lastAnswer ??= text;
-      continue;
-    }
-    if (lastAnswer) return { lastAnswer, previousPrompt: text };
+    if (message.role === "assistant") lastAnswer = text;
+    else history.push(text);
   }
-  return { lastAnswer };
+
+  // The prompt being titled may already be persisted; it is sent separately.
+  if (history.at(-1) === prompt) history.pop();
+
+  return { history: history.slice(-MAX_HISTORY_MESSAGES), lastAnswer };
 }
 
 export default function registerAutoTitle(pi: ExtensionAPI): void {
@@ -162,8 +166,11 @@ export default function registerAutoTitle(pi: ExtensionAPI): void {
     const prompt = userEvent.prompt?.trim();
     if (!prompt) return;
 
-    // With no earlier answer in the session, this is a plain first-message title.
-    const request: TitleRequest = { ...readPreviousExchange(ctx), prompt };
+    const request: TitleRequest = {
+      ...readConversationDigest(ctx, prompt),
+      prompt,
+      currentTitle: autoTitle,
+    };
 
     const sequence = ++latestRequest;
     // Titling must never wait for the agent: keep it in the background.
