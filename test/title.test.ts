@@ -4,6 +4,7 @@ import {
   buildTitleRequest,
   messageText,
   normalizeSessionTitle,
+  parseTitleDecision,
   pickCheapestAvailableModel,
 } from "../extensions/title.ts";
 
@@ -98,6 +99,34 @@ test("buildTitleRequest asks the model to keep a title that still fits", () => {
 
   assert.match(request, /Current title: « Auth suite failures »/);
   assert.match(request, /Keep it if it still describes the conversation/);
+});
+
+test("parseTitleDecision accepts the initial title without a protocol prefix", () => {
+  assert.deepEqual(parseTitleDecision("OAuth2 migration"), {
+    type: "rename",
+    title: "OAuth2 migration",
+  });
+});
+
+test("parseTitleDecision keeps the exact current title on follow-ups", () => {
+  assert.deepEqual(parseTitleDecision("KEEP", "OAuth2 migration"), { type: "keep" });
+  assert.deepEqual(parseTitleDecision("Keep.", "OAuth2 migration"), { type: "keep" });
+});
+
+test("parseTitleDecision accepts an explicit new topic title", () => {
+  assert.deepEqual(parseTitleDecision("TITLE: Nginx deployment", "OAuth2 migration"), {
+    type: "rename",
+    title: "Nginx deployment",
+  });
+  assert.deepEqual(parseTitleDecision("TITLE: Nginx deployment.\nReasoning...", "OAuth2 migration"), {
+    type: "rename",
+    title: "Nginx deployment",
+  });
+});
+
+test("parseTitleDecision fails closed on unstructured follow-up output", () => {
+  assert.deepEqual(parseTitleDecision("OAuth2 migration and legacy users", "OAuth2 migration"), { type: "keep" });
+  assert.deepEqual(parseTitleDecision("Maybe call it OAuth2 support", "OAuth2 migration"), { type: "keep" });
 });
 
 test("buildTitleRequest clips long texts", () => {

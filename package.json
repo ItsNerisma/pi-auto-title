@@ -1,6 +1,6 @@
 {
   "name": "@nerisma/pi-auto-title",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Automatically names a Pi session and keeps the title in sync with the conversation.",
   "keywords": [
     "pi-package",

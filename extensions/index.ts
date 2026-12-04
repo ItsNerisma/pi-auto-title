@@ -11,7 +11,7 @@ import {
   CORE_TITLE_PROMPT,
   buildTitleRequest,
   messageText,
-  normalizeSessionTitle,
+  parseTitleDecision,
   pickCheapestAvailableModel,
   type TitleRequest,
 } from "./title.js";
@@ -65,12 +65,14 @@ async function generateTitle(request: TitleRequest, ctx: ExtensionContext): Prom
 
   try {
     await session.prompt(buildTitleRequest(request));
-    const title = normalizeSessionTitle(session.getLastAssistantText() ?? "");
-    if (!title) {
+    const raw = session.getLastAssistantText() ?? "";
+    const decision = parseTitleDecision(raw, request.currentTitle);
+    if (decision.type === "keep") {
       const failure = lastAssistantError(session);
       if (failure) throw new Error(failure);
       return undefined;
     }
+    const { title } = decision;
 
     const verb = request.currentTitle ? "retitled" : "titled";
     const elapsed = Math.round((performance.now() - start) / 100) / 10;
